@@ -1,0 +1,147 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{teal!80!black}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{gray!80!black}}
+  {\thesubsection}{1em}{}
+  % coloca isto no preâmbulo
+\newcommand{\annot}[3]{%
+  \overset{\raisebox{5pt}{\scriptsize #2}}{\overset{\raisebox{3pt}{$#3$}}{#1}}%
+}
+
+\usepackage{newtxtext,newtxmath}
+\usepackage{xcolor}
+\newcommand{\highlight}[1]{\textcolor{teal!70!black}{#1}}
+
+\newcommand{\subst}[3]{\texttt{subst}(#1,\,#2,\,#3)}
+\newcommand{\exemplo}[1]{\par\vspace{5pt}\hspace*{1em}\textit{Exemplo:} #1}
+\geometry{margin=2.5cm}
+\tcbset{
+  colback=gray!5,
+  colframe=gray!70!black,
+  fonttitle=\bfseries,
+  boxrule=0.5pt,
+  arc=4pt,
+  left=6pt,
+  right=6pt,
+  top=6pt,
+  bottom=6pt,
+  title style={font=\bfseries}
+}
+
+
+\title{Notas PPROGIA}
+\author{Meidical}
+\setcounter{secnumdepth}{0}
+
+
+\begin{document}
+\section{Lambda Functions}
+\subsection{Substituição}
+\begin{tcolorbox}[title=Definição]
+$\subst{a}{p}{b}$ onde:
+\begin{itemize}[itemsep=0pt]
+    \item $a \rightarrow$ termo a inserir
+    \item $p \rightarrow$ variável a substituir
+    \item $b \rightarrow$ corpo onde ocorre a substituição
+\end{itemize}
+\end{tcolorbox}
+\vspace{20pt}
+
+\textbf{Como fazer a substituição?}
+\begin{itemize}
+    \item \textbf{Caso 1:} ($b \rightarrow$ <var>$ = x$):
+    \begin{enumerate}[label=\alph*), topsep=0pt, itemsep=10pt]
+        \item se $p = x \Rightarrow \subst{a}{p}{x}= \subst{a}{x}{x} = a$
+        \exemplo{$\subst{y}{x}{x} = y$}
+
+        \item se $p \ne x \Rightarrow \subst{a}{p}{x} = x$, porque $p \notin x$
+        \exemplo{$\subst{y}{x}{z} = z$}
+    \end{enumerate}
+
+
+    \vspace{20pt}
+
+
+    \item \textbf{Caso 2:} ($b \rightarrow \lambda$<var>$.\lambda$<exp> ($\lambda$ abstração)):
+    \begin{enumerate}[label=\alph*), topsep=0pt, itemsep=10pt]
+        \item se $p = x \Rightarrow \subst{a}{p}{\lambda x.E} = \subst{a}{x}{\lambda x.E} = \lambda x.E$
+        \exemplo{$\subst{\lambda z.z}{x}{\lambda x.x} = \lambda x.x$}
+
+        \item se $p \ne x \wedge x \notin FV(a) \Rightarrow \subst{a}{p}{\lambda x.E} = \lambda x.\subst{a}{p}{E}$\\ 
+        \highlight{\textbf{Nota:} $x$ não ocorre livre, ou seja, pode não ocorrer de todo em $a$}
+        \exemplo{$\subst{\lambda x.x}{z}{\lambda x.z} = \lambda x.\lambda x.x$}
+        \exemplo{$\subst{(w \; z)}{y}{\lambda x.y} = \lambda x.(w\; z)$}
+
+        \item se $p \ne x \wedge x \in FV(a) \Rightarrow$ Necessário efetuar $\alpha$-\textit{substitution} e depois aplicar b)
+        \exemplo{$\subst{(w\,x)}{y}{\lambda x.x} \overset{\alpha}{\rightarrow} \subst{(w\,x)}{y}{\lambda a.a} = \lambda a.a$}
+
+    \end{enumerate}
+    
+    \vspace{20pt}
+
+    \item \textbf{Caso 3:} ($b \rightarrow$ (<exp> <exp>) (aplicação))
+    \begin{enumerate}[label=\alph*), topsep=0pt, itemsep=10pt]
+        \item $\subst{a}{p}{b} = \subst{a}{p}{(e1, e2)} \rightarrow (\subst{a}{p}{e1}\;\subst{a}{p}{e2})$
+        \exemplo{$\subst{\lambda y.(y\; x)}{u}{(\lambda v.u\; u)} = (\lambda v.\lambda y.(y\; x)\;\lambda y.(y\; x))$}
+    \end{enumerate}
+\end{itemize}
+
+\subsection{$\beta-reduction$}
+
+\begin{tcolorbox}[title=Definição]
+\[
+\underbrace{
+(\lambda \annot{x}{\textbf{p}}{\uparrow}.\annot{E}{\textbf{corpo($b$)}}{\uparrow}
+\;\annot{E'}{\textbf{a}}{\uparrow})
+}_{\textbf{$\beta$-redex}}
+= \subst{E'}{x}{E}
+\]
+\end{tcolorbox}
+
+\vspace{20pt}
+
+\exemplo{
+$\underbrace{%
+(\lambda \annot{x}{\textbf{p}}{\uparrow}.
+\overbrace{(x\; v)}^{\textbf{corpo($b$)}}
+\;\overbrace{(z\; (v\; u))}^{\textbf{$a$}}%
+)}_{\textbf{$\beta$-redex}}
+\;\Rightarrow\;
+\subst{(z\; (v\; u))}{x}{(x\; v)}
+\;\xrightarrow[\text{Caso 3}]{}\;
+((z\; (v\; u))\; v)$
+}
+
+
+
+\begin{comment}
+
+
+\section{Paradigma Simbólico}
+
+\section{Paradigma Conexionista}
+
+\section{Paradigma Probabilístico / Estatístico}
+
+\section{Paradigma Evolucionista}
+
+\section{Paradigmas Híbridos e Emergentes}
+\end{comment}
+
+
+\end{document}
